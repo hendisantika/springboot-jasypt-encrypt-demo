@@ -1,51 +1,123 @@
 # Spring Boot Jasypt Encrypt Demo
 
-This is the spring boot application wich shows how to encrypt value using Jasypt.
+[![Java CI with Maven](https://github.com/hendisantika/springboot-jasypt-encrypt-demo/actions/workflows/maven.yml/badge.svg)](https://github.com/hendisantika/springboot-jasypt-encrypt-demo/actions/workflows/maven.yml)
+![Java](https://img.shields.io/badge/Java-25-orange?logo=openjdk)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.2.0-brightgreen?logo=springboot)
+![Jasypt](https://img.shields.io/badge/jasypt--spring--boot-5.0.0-blue)
 
-#### About Jasypt
+This is a Spring Boot application which shows how to encrypt property values (e.g. passwords, secrets) using
+[Jasypt](http://www.jasypt.org/) via [jasypt-spring-boot](https://github.com/ulisesbocchio/jasypt-spring-boot).
+
+## Tech Stack
+
+| Component            | Version |
+|----------------------|---------|
+| Java (JDK)           | 25      |
+| Spring Boot          | 4.2.0   |
+| jasypt-spring-boot   | 5.0.0   |
+| Maven                | 3.9+    |
+| JUnit                | 5 (Jupiter) |
+
+## About Jasypt
 
 * Jasypt provides you with easy unidirectional (digest) and bidirectional encryption techniques.
-* Open API for use with any JCE provider, and not only the default Java VM one. Jasypt can be easily used with well-known providers like Bouncy Castle. Learn more.
-* Higher security for your users' passwords. Learn more.
-* Binary encryption support. Jasypt allows the digest and encryption of binaries (byte arrays). Encrypt your objects or files when needed (for being sent over the net, for example).
-* Number encryption support. Besides texts and binaries, it allows the digest and encryption of numeric values (BigInteger and BigDecimal, other numeric types are supported when encrypting for Hibernate persistence). Learn more.
+* Open API for use with any JCE provider, and not only the default Java VM one. Jasypt can be easily used with well-known providers like Bouncy Castle.
+* Higher security for your users' passwords.
+* Binary encryption support. Jasypt allows the digest and encryption of binaries (byte arrays).
+* Number encryption support (BigInteger and BigDecimal, and other numeric types).
 * Completely thread-safe.
 * Support for encryptor/digester pooling, in order to achieve high performance in multi-processor/multi-core systems.
-* Includes a lightweight ("lite") version of the library for better manageability in size-restrictive environments like mobile platforms.
 * Provides both easy, no-configuration encryption tools for users new to encryption, and also highly configurable standard encryption tools, for power-users.
-* Hibernate 3 and 4 optional integration for persisting fields of your mapped entities in an encrypted manner. Encryption of fields is defined in the Hibernate mapping files, and it remains transparent for the rest of the application (useful for sensitive personal data, databases with many read-enabled users...). Encrypt texts, binaries, numbers, booleans, dates
-* Seamlessly integrable into a Spring application, with specific integration features for Spring 2, Spring 3.0 and Spring 3.1. All the digesters and encryptors in jasypt are designed to be easily used (instantiated, dependency-injected...) from Spring. And, because of their being thread-safe, they can be used without synchronization worries in a singleton-oriented environment like Spring. Learn more: Spring 2, Spring 3.0, Spring 3.1.
-* Spring Security (formerly Acegi Security) optional integration for performing password encryption and matching tasks for the security framework, improving the security of your users' passwords by using safer password encryption mechanisms and providing you with a higher degree of configuration and control.
-* Provides easy to use CLI (Command Line Interface) tools to allow developers initialise their encrypted data and include encryption/decryption/digest operations in maintenance tasks or scripts. Learn more.
-* Integrates into Apache Wicket, for more robust encryption of URLs in your secure applications.
-* Comprehensive guides and javadoc documentation, to allow developers to better understand what they are really doing to their data.
+* Seamlessly integrable into a Spring application. All the digesters and encryptors in jasypt are designed to be easily used (instantiated, dependency-injected...) from Spring.
+* Provides easy to use CLI (Command Line Interface) tools to allow developers to initialise their encrypted data and include encryption/decryption/digest operations in maintenance tasks or scripts.
 
-Maven Dependencies
-```
-    <dependency>
-        <groupId>com.github.ulisesbocchio</groupId>
-        <artifactId>jasypt-spring-boot-starter</artifactId>
-        <version>2.1.1</version>
-    </dependency>
+## Maven Dependency
+
+```xml
+<dependency>
+    <groupId>com.github.ulisesbocchio</groupId>
+    <artifactId>jasypt-spring-boot-starter</artifactId>
+    <version>5.0.0</version>
+</dependency>
 ```
 
-**application.properties (example)**
-```
+## Configuration
+
+`src/main/resources/application.properties`
+
+```properties
 userdemo.name=ENC(aZXVBiaztkANYO4z/wRz0jErRDeafyOC)
 jasypt.encryptor.algorithm=PBEWithMD5AndDES
 jasypt.encryptor.password=supersecretz
 usercity.name=ENC(5YKd5LZVZsYiaQuBZxlxaA==)
+jasypt.encryptor.iv-generator-classname=org.jasypt.iv.NoIvGenerator
 ```
 
-**Generate encrypt value**
+Every value wrapped in `ENC(...)` is decrypted automatically at startup:
 
-* Download jasypt from the link http://www.jasypt.org/download.html
-* Extract the zip file and go to bin folder.
-* You can see exe files under bin folder.
-* Run the below command
+| Property        | Encrypted value                    | Decrypted value |
+|-----------------|------------------------------------|-----------------|
+| `userdemo.name` | `aZXVBiaztkANYO4z/wRz0jErRDeafyOC` | `uzumakinaruto` |
+| `usercity.name` | `5YKd5LZVZsYiaQuBZxlxaA==`         | `bandung`       |
+
+> **Note:** Since jasypt-spring-boot 3.x the default IV generator is `RandomIvGenerator` (and the default
+> algorithm is `PBEWITHHMACSHA512ANDAES_256`). The values above were encrypted with `PBEWithMD5AndDES`
+> **without IV**, therefore `jasypt.encryptor.iv-generator-classname=org.jasypt.iv.NoIvGenerator` is required.
+
+> **Security tip:** Do not commit `jasypt.encryptor.password` in real projects. Pass it at runtime instead, e.g.
+> `JASYPT_ENCRYPTOR_PASSWORD=supersecretz` environment variable or `-Djasypt.encryptor.password=supersecretz`.
+
+## Build & Run
+
+Requirements: **JDK 25** and Maven 3.9+.
+
+```shell
+# build & run tests
+mvn clean verify
+
+# run the application
+mvn spring-boot:run
+```
+
+Expected output:
 
 ```
+##############################
+Username is --------> uzumakinaruto
+Cityname is --------> bandung
+##############################
+```
+
+## Generate Encrypted Values
+
+### Option 1 — Jasypt CLI
+
+* Download jasypt from http://www.jasypt.org/download.html
+* Extract the zip file and go to the `bin` folder.
+* Run the commands below:
+
+```shell
 ./encrypt.sh input="bandung" password="supersecretz" algorithm="PBEWithMD5AndDES" verbose=true
-./decrypt.sh input="HMooMwK7DCvB778KN1SLWXfTkmis1SpG" password="supersecretz" algorithm="PBEWithMD5AndDES" verbose=true
+./decrypt.sh input="5YKd5LZVZsYiaQuBZxlxaA==" password="supersecretz" algorithm="PBEWithMD5AndDES" verbose=true
 ```
 
+### Option 2 — jasypt-maven-plugin
+
+```shell
+mvn com.github.ulisesbocchio:jasypt-maven-plugin:5.0.0:encrypt-value \
+  -Djasypt.encryptor.password="supersecretz" \
+  -Djasypt.encryptor.algorithm="PBEWithMD5AndDES" \
+  -Djasypt.encryptor.iv-generator-classname="org.jasypt.iv.NoIvGenerator" \
+  -Djasypt.plugin.value="bandung"
+```
+
+## CI/CD & Dependency Updates
+
+* **GitHub Actions** — [`.github/workflows/maven.yml`](.github/workflows/maven.yml) builds and tests the project
+  with JDK 25 (Temurin) on every push / pull request to `master`.
+* **Dependabot** — [`.github/dependabot.yml`](.github/dependabot.yml) checks Maven dependencies and GitHub Actions
+  daily (05:00 Asia/Jakarta), grouping related updates (Spring Boot, Jasypt, Maven plugins, GitHub Actions).
+
+## Author
+
+**Hendi Santika** — [s.id/hendisantika](https://s.id/hendisantika) · Telegram [@hendisantika34](https://t.me/hendisantika34)
