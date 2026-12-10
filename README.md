@@ -51,6 +51,7 @@ jasypt.encryptor.algorithm=PBEWithMD5AndDES
 jasypt.encryptor.password=supersecretz
 usercity.name=ENC(5YKd5LZVZsYiaQuBZxlxaA==)
 jasypt.encryptor.iv-generator-classname=org.jasypt.iv.NoIvGenerator
+jasypt.encryptor.key-obtention-iterations=1000
 ```
 
 Every value wrapped in `ENC(...)` is decrypted automatically at startup:
@@ -63,6 +64,8 @@ Every value wrapped in `ENC(...)` is decrypted automatically at startup:
 > **Note:** Since jasypt-spring-boot 3.x the default IV generator is `RandomIvGenerator` (and the default
 > algorithm is `PBEWITHHMACSHA512ANDAES_256`). The values above were encrypted with `PBEWithMD5AndDES`
 > **without IV**, therefore `jasypt.encryptor.iv-generator-classname=org.jasypt.iv.NoIvGenerator` is required.
+> jasypt-spring-boot 6.x also raises the default key obtention iterations from `1000` to `600000`, so
+> `jasypt.encryptor.key-obtention-iterations=1000` is pinned to keep existing values readable.
 
 > **Security tip:** Do not commit `jasypt.encryptor.password` in real projects. Pass it at runtime instead, e.g.
 > `JASYPT_ENCRYPTOR_PASSWORD=supersecretz` environment variable or `-Djasypt.encryptor.password=supersecretz`.
