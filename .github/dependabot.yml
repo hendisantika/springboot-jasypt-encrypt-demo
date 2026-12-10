@@ -15,7 +15,6 @@ updates:
       - hendisantika
     commit-message:
       prefix: "chore(deps)"
-      include: scope
     groups:
       spring-boot:
         patterns:
