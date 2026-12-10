@@ -1,16 +1,28 @@
 package com.hendisantika.springbootjasyptencryptdemo;
 
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.junit4.SpringRunner;
 
-@RunWith(SpringRunner.class)
+import static org.assertj.core.api.Assertions.assertThat;
+
 @SpringBootTest
-public class SpringbootJasyptEncryptDemoApplicationTests {
+class SpringbootJasyptEncryptDemoApplicationTests {
+
+    @Value("${userdemo.name}")
+    private String username;
+
+    @Value("${usercity.name}")
+    private String cityname;
 
     @Test
-    public void contextLoads() {
+    void contextLoads() {
+    }
+
+    @Test
+    void shouldDecryptEncryptedProperties() {
+        assertThat(username).isEqualTo("uzumakinaruto");
+        assertThat(cityname).isEqualTo("bandung");
     }
 
 }
